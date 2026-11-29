@@ -1,0 +1,158 @@
+/* Chérie Glow — Pack landing page (scoped with .pk-root) */
+
+.pk-root {
+  --pk-cream: #fef4ec;
+  --pk-blush: #fbe3e9;
+  --pk-ink: #2a1420;
+  --pk-ink-soft: #6e5560;
+  --pk-pink: #eb649c;
+  --pk-pink-deep: #d1336d;
+  --pk-teal: #52b9a4;
+  --pk-teal-deep: #2f5851;
+  --pk-line: rgba(42, 20, 32, 0.09);
+
+  background: var(--pk-cream);
+  color: var(--pk-ink);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.pk-display {
+  font-family: var(--font-display), var(--font-ibm-plex), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Buttons */
+.pk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--pk-pink-deep);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  box-shadow: 0 10px 24px -10px rgba(209, 51, 109, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pk-btn:active {
+  transform: scale(0.98);
+}
+.pk-btn:focus-visible {
+  outline: 3px solid var(--pk-teal);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .pk-btn:hover {
+    background: #bd2a60;
+  }
+}
+
+/* Hero photo carousel */
+.pk-hero-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.pk-hero-track::-webkit-scrollbar {
+  display: none;
+}
+.pk-hero-track > * {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* Floating bottle */
+.pk-float {
+  animation: pk-float 5s ease-in-out infinite;
+}
+@keyframes pk-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+/* Scroll reveal — progressive enhancement, content is visible without support */
+@supports (animation-timeline: view()) {
+  .pk-reveal {
+    animation: pk-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  @keyframes pk-reveal {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Form */
+.pk-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid var(--pk-line);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pk-field:focus-within {
+  border-color: var(--pk-pink);
+  box-shadow: 0 0 0 4px rgba(235, 100, 156, 0.15);
+}
+.pk-field[data-error="true"] {
+  border-color: #e5484d;
+  box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.12);
+}
+.pk-field input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--pk-ink);
+}
+.pk-field input::placeholder {
+  color: #a8949d;
+}
+
+/* FAQ */
+.pk-faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+.pk-faq summary::-webkit-details-marker {
+  display: none;
+}
+.pk-faq[open] .pk-faq-icon {
+  transform: rotate(45deg);
+}
+
+/* Sticky bar */
+.pk-sticky {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+}
+.pk-sticky[data-show="false"] {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-float,
+  .pk-reveal {
+    animation: none !important;
+  }
+}
