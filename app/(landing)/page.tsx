@@ -752,6 +752,271 @@ function WhyUsSection() {
   );
 }
 
+/* ────────────────────────── reviews (customer chat screenshots) ────────────────────────── */
+
+type ChatMessage = { from: "customer" | "brand"; time: string; text: string };
+type ChatDay = { day: string; messages: ChatMessage[] };
+/** Customer names are not stored: the header shows a blurred placeholder of similar length. */
+type Conversation = { id: string; nameLength: number; days: ChatDay[] };
+
+const c = (time: string, text: string): ChatMessage => ({ from: "customer", time, text });
+const b = (time: string, text: string): ChatMessage => ({ from: "brand", time, text });
+
+const conversations: Conversation[] = [
+  {
+    id: "r1",
+    nameLength: 5,
+    days: [
+      { day: "Lundi", messages: [
+        c("10:21", "Salam 3afak bghit nsowlek 3la cherie glow wach mazal disponible?"),
+        b("10:24", "Wa 3alaykom salam hbiba oui disponible ❤️"),
+        c("10:25", "O fihom 4 parfums kamlin?"),
+        b("10:26", "Ah fih fraise mango chocolat o vanille"),
+        c("10:28", "Wakha ncommandi wa7d"),
+      ] },
+      { day: "Mardi", messages: [
+        c("16:42", "Salam rah waslatni commande daba"),
+        b("16:44", "Ahla hbiba bseha o raha ❤️"),
+      ] },
+      { day: "Mercredi", messages: [
+        c("11:17", "Wlh 3jbni bzaf hhhhh jrebt fraise lbareh o ri7tha zwina, lyoma vanille ta hya 3jbni. merci likom"),
+        b("11:20", "Hhhhh bseha hbiba ❤️ far7anin belli 3jbok"),
+      ] },
+    ],
+  },
+  {
+    id: "r2",
+    nameLength: 6,
+    days: [
+      { day: "Lundi", messages: [
+        c("17:03", "Bonsoir je voulais savoir si le pack contient vraiment les 4 goûts?"),
+        b("17:06", "Bonsoir hbiba oui les 4 parfums sont inclus dans le pack"),
+        c("17:08", "Ok et c'est 279dh avec livraison?"),
+        b("17:09", "Oui exactement livraison gratuite"),
+      ] },
+      { day: "Mercredi", messages: [
+        c("13:47", "Bonjour j'ai reçu ma commande"),
+        b("13:49", "Super hbiba merci pour votre confiance ❤️"),
+      ] },
+      { day: "Jeudi", messages: [
+        c("22:16", "Franchement je suis contente de mon achat hhh je pensais aimer fraise mais finalement chocolat est mon préféré. L'odeur est vraiment agréable"),
+        b("22:18", "Hahaha ça arrive hbiba chacun son préféré 😍 merci pour ton retour"),
+      ] },
+    ],
+  },
+  {
+    id: "r3",
+    nameLength: 4,
+    days: [
+      { day: "Dimanche", messages: [
+        c("16:22", "سلام عفاكم واش التغليف كيكون عادي؟"),
+        b("16:24", "وعليكم السلام أختي نعم التغليف سري وعادي"),
+        c("16:25", "واخا شكرا بغيت ناخد واحد"),
+        b("16:27", "مرحبا بيك أختي ❤️"),
+      ] },
+      { day: "Mardi", messages: [
+        c("14:19", "سلام توصلت بيه دابا"),
+        b("14:21", "بالصحة والراحة hbiba"),
+      ] },
+      { day: "Mercredi", messages: [
+        c("18:02", "صراحة شكرا ليكم بزاف عجبني المنتوج وخصوصا الفراولة والمانجو، وحتى الثمن مناسب مقارنة مع 4 ديال النكهات"),
+        b("18:05", "شكرا أختي على هاد الكلام الزوين ❤️ فرحانين أنك عجبك"),
+      ] },
+    ],
+  },
+  {
+    id: "r4",
+    nameLength: 5,
+    days: [
+      { day: "Vendredi", messages: [
+        c("10:07", "Salam hbiba j'ai vu votre produit sur insta, je veux savoir comment commander?"),
+        b("10:10", "Salam hbiba ❤️ juste envoyer votre nom adresse et numéro et on confirme la commande avec vous"),
+        c("10:13", "D'accord et le prix c'est 279?"),
+        b("10:14", "Oui hbiba 279dh les 4 parfums avec livraison gratuite"),
+      ] },
+      { day: "Samedi", messages: [
+        c("17:38", "Bonsoir colis reçu merci bcp"),
+        b("17:40", "Avec plaisir hbiba bseha ❤️"),
+      ] },
+      { day: "Lundi", messages: [
+        c("12:26", "Coucou je voulais juste vous dire que j'ai testé les huiles et franchement j'aime bien. La texture est agréable et les parfums restent bien sur la peau. Mon mari a même préféré vanille hhhhh"),
+        b("12:29", "Hhhhh vanille a gagné cette fois 😂 merci beaucoup hbiba pour ton retour"),
+      ] },
+    ],
+  },
+];
+
+/** Width the "phone" is drawn at before being scaled down to fit its column. */
+const SHOT_WIDTH = 360;
+/** Every screenshot has the same phone-screen height (≈20:9); messages sit at the bottom like WhatsApp. */
+const SHOT_HEIGHT = 820;
+
+/** Draws children at SHOT_WIDTH px and scales them to the container's width, like an image. */
+function ScaledShot({ children }: { children: React.ReactNode }) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ scale: 0.45, height: 0 });
+
+  useEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const update = () => {
+      const scale = outer.clientWidth / SHOT_WIDTH;
+      setBox({ scale, height: inner.offsetHeight * scale });
+    };
+    const ro = new ResizeObserver(update);
+    ro.observe(outer);
+    ro.observe(inner);
+    update();
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={outerRef} className="relative w-full overflow-hidden" style={{ height: box.height || undefined }}>
+      <div
+        ref={innerRef}
+        className="absolute left-0 top-0 origin-top-left"
+        style={{ width: SHOT_WIDTH, transform: `scale(${box.scale})` }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function StatusBar({ time }: { time: string }) {
+  return (
+    <div className="flex items-center justify-between px-5 pb-1 pt-2 text-[13px] font-semibold text-white" style={{ background: "#075e54" }}>
+      <span>{time}</span>
+      <span className="flex items-center gap-1.5" aria-hidden>
+        <svg viewBox="0 0 18 12" className="h-3 w-[18px]" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="0.7" /><rect x="5" y="5.5" width="3" height="6.5" rx="0.7" /><rect x="10" y="3" width="3" height="9" rx="0.7" /><rect x="15" y="0" width="3" height="12" rx="0.7" /></svg>
+        <svg viewBox="0 0 16 12" className="h-3 w-4" fill="currentColor"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0L8 11.5Zm-4-4L2.6 6a7.7 7.7 0 0 1 10.8 0L12 7.5a5.7 5.7 0 0 0-8 0ZM.5 3.9-.9 2.5a12 12 0 0 1 17.8 0l-1.4 1.4a10 10 0 0 0-15 0Z" /></svg>
+        <svg viewBox="0 0 26 12" className="h-3 w-[26px]" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="0.6" y="0.6" width="22" height="10.8" rx="2.6" /><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor" stroke="none" /><path d="M24.6 4v4" strokeLinecap="round" strokeWidth="1.6" /></svg>
+      </span>
+    </div>
+  );
+}
+
+function ChatScreenshot({ conv }: { conv: Conversation }) {
+  const lastTime = conv.days.at(-1)?.messages.at(-1)?.time ?? "12:00";
+  return (
+    <div dir="ltr" className="flex select-none flex-col overflow-hidden" style={{ height: SHOT_HEIGHT, fontFamily: "-apple-system, 'Segoe UI', Roboto, var(--font-ibm-plex), sans-serif", background: "#efeae2" }}>
+      <StatusBar time={lastTime} />
+
+      {/* Chat header */}
+      <div className="flex items-center gap-2.5 px-2 pb-2.5 pt-1.5 text-white" style={{ background: "#075e54" }}>
+        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full" style={{ background: "#dfe5e7" }} aria-hidden>
+          <svg viewBox="0 0 40 40" className="h-10 w-10"><circle cx="20" cy="15" r="7.5" fill="#fff" /><path d="M5 36c2-8 8.5-12 15-12s13 4 15 12" fill="#fff" /></svg>
+        </span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[16.5px] font-semibold" style={{ filter: "blur(5px)" }} aria-hidden>
+            {"Mmmmmmmmmm".slice(0, conv.nameLength)}
+          </p>
+        </div>
+        <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" fill="currentColor" aria-hidden><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z" /></svg>
+        <svg viewBox="0 0 24 24" className="mx-2 h-5 w-5 shrink-0" fill="currentColor" aria-hidden><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z" /></svg>
+        <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor" aria-hidden><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
+      </div>
+
+      {/* Messages */}
+      <div
+        className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-2.5 py-3"
+        style={{
+          backgroundColor: "#efeae2",
+          backgroundImage:
+            "radial-gradient(circle at 25% 20%, rgba(0,0,0,0.035) 0 1.5px, transparent 2px), radial-gradient(circle at 75% 70%, rgba(0,0,0,0.03) 0 1.5px, transparent 2px)",
+          backgroundSize: "22px 22px, 30px 30px",
+        }}
+      >
+        <div className="space-y-1">
+        {conv.days.map((d) => (
+          <div key={d.day} className="space-y-1">
+            <div className="flex justify-center py-1.5">
+              <span className="rounded-lg px-2.5 py-1 text-[12px] font-medium uppercase shadow-[0_1px_0.5px_rgba(0,0,0,0.13)]" style={{ background: "#ffffff", color: "#54656f" }}>
+                {d.day}
+              </span>
+            </div>
+            {d.messages.map((m, i) => {
+              const brand = m.from === "brand";
+              const prevSame = i > 0 && d.messages[i - 1].from === m.from;
+              return (
+                <div key={i} className={`flex ${brand ? "justify-end" : "justify-start"} ${prevSame ? "" : "pt-1"}`}>
+                  <div
+                    className={`relative max-w-[80%] rounded-[8px] px-2 pb-1 pt-1.5 shadow-[0_1px_0.5px_rgba(0,0,0,0.13)] ${prevSame ? "" : brand ? "rounded-tr-none" : "rounded-tl-none"}`}
+                    style={{ background: brand ? "#d9fdd3" : "#ffffff" }}
+                  >
+                    {!prevSame && (
+                      <span
+                        className={`absolute top-0 h-0 w-0 ${brand ? "-right-[7px]" : "-left-[7px]"}`}
+                        style={{
+                          borderTop: `8px solid ${brand ? "#d9fdd3" : "#ffffff"}`,
+                          [brand ? "borderRight" : "borderLeft"]: "8px solid transparent",
+                        }}
+                        aria-hidden
+                      />
+                    )}
+                    <p dir="auto" className="text-start text-[14.2px] leading-[19px]" style={{ color: "#111b21", overflowWrap: "anywhere" }}>
+                      {m.text}
+                      <span className="inline-block w-[58px]" aria-hidden />
+                    </p>
+                    <span className="absolute bottom-1 right-2 flex items-center gap-0.5 text-[11px]" style={{ color: "#667781" }}>
+                      {m.time}
+                      {brand && (
+                        <svg viewBox="0 0 16 11" className="h-[11px] w-4" fill="none" stroke="#53bdeb" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M1 6l3 3 6-7.5" />
+                          <path d="M6.5 8.6 7 9l6-7.5" />
+                        </svg>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+        </div>
+      </div>
+
+      {/* Input bar */}
+      <div className="flex items-center gap-1.5 px-1.5 pb-2.5 pt-1" style={{ background: "#efeae2" }} aria-hidden>
+        <div className="flex flex-1 items-center gap-2.5 rounded-full bg-white px-3 py-2.5 text-[#8696a0]">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.5h.01M15 9.5h.01" strokeLinecap="round" /></svg>
+          <span className="flex-1 text-[15px]">Message</span>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 -rotate-45" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7" /></svg>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+        </div>
+        <span className="flex h-11 w-11 items-center justify-center rounded-full text-white" style={{ background: "#00a884" }}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ReviewsSection() {
+  return (
+    <section className="pt-6 pb-2">
+      <SectionTitle eyebrow="آراء الزبونات" title="شنو قالو علينا؟" sub="رسائل من الزبونات ديالنا على الواتساب." />
+
+      <div className="mt-6 grid grid-cols-2 items-start gap-2.5 px-4">
+        {conversations.map((conv) => (
+          <div
+            key={conv.id}
+            className="overflow-hidden rounded-[14px] shadow-[0_10px_24px_-14px_rgba(42,20,32,0.55)] pk-reveal"
+            style={{ border: "1px solid rgba(42,20,32,0.12)" }}
+          >
+            <ScaledShot>
+              <ChatScreenshot conv={conv} />
+            </ScaledShot>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function HowToSection() {
   const steps = [
     { n: "1", t: "ختاري النكهة", d: "حسب المزاج ديالك: حلوة، دافية، غنية ولا ناعمة.", img: "/pack/pack-hands-bed.webp", pos: "50% 45%" },
@@ -977,6 +1242,8 @@ export default function PackPage() {
       <CtaCard title="طبيعي 100% وقابل للتذوق" sub="بلا عطور اصطناعية — جرّبي وحكمي." tone="teal" />
       <WhyUsSection />
       <CtaCard title="الفرق باين… جرّبي بنفسك" sub="4 نكهات بـ 279 درهم، والدفع عند الاستلام." tone="pink" />
+      <ReviewsSection />
+      <CtaCard title="دورك باش تجرّبي 💗" sub="توصيل مجاني لجميع المدن والدفع عند الاستلام." tone="cream" />
       <HowToSection />
       <CtaCard title="ساهلة… وجاهزة توصلك" sub="توصيل مجاني فـ 24–48 ساعة." tone="cream" />
       <GiftSection />
