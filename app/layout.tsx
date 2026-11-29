@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Baloo_Bhaijaan_2, IBM_Plex_Sans_Arabic } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./pack.css";
 
 const ibmPlex = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-plex",
@@ -10,9 +11,16 @@ const ibmPlex = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
+const baloo = Baloo_Bhaijaan_2({
+  variable: "--font-display",
+  subsets: ["arabic", "latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Chérie Glow — كوليكسيون قورمان",
-  description: "زيوت عطرية فاخرة للعناية بالجسم — تجربة حسية لا تُنسى",
+  title: "Chérie Glow — زيوت جسم طبيعية وقابلة للتذوق",
+  description: "4 نكهات: فراولة، مانجو، شوكولا وفانيلا. توصيل مجاني لجميع مدن المغرب والدفع عند الاستلام.",
 };
 
 const PIXEL_ID = "1351321790402667";
@@ -26,7 +34,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${ibmPlex.variable} h-full`}
+      className={`${ibmPlex.variable} ${baloo.variable} h-full`}
     >
       <body className="min-h-full">
         {children}
