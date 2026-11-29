@@ -836,40 +836,6 @@ function TrustSection() {
   );
 }
 
-function OrderSection() {
-  return (
-    <section id="order" className="px-4 py-12" style={{ background: "linear-gradient(180deg, var(--pk-cream) 0%, var(--pk-blush) 100%)" }}>
-      <div className="overflow-hidden rounded-[30px] bg-white shadow-[0_30px_60px_-30px_rgba(42,20,32,0.35)]" style={{ border: "1px solid var(--pk-line)" }}>
-        <div className="relative" style={{ background: "linear-gradient(160deg, #ffe6ee 0%, #fdd5e2 100%)" }}>
-          <span className="absolute top-4 right-4 z-10 rounded-full px-3 py-1 text-[12px] font-bold text-white" style={{ background: "var(--pk-pink-deep)" }}>
-            الأكثر طلباً
-          </span>
-          <Image src="/pack/pack-studio.webp" alt="الباقة الكاملة Chérie Glow" width={1254} height={1254} sizes="100vw" className="w-full h-auto" />
-        </div>
-
-        <div className="p-5">
-          <h2 className="pk-display text-[28px] font-extrabold leading-tight text-center">الباقة الكاملة — 4 نكهات</h2>
-          <div className="mt-3">
-            <PriceTag />
-          </div>
-          <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[14px]">
-            {[...products.map((p) => p.name), "توصيل مجاني", "الدفع عند الاستلام"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white" style={{ background: "var(--pk-teal)" }}>
-                  <Icon.check className="w-3 h-3" />
-                </span>
-                <span dir="auto">{t}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="my-5 h-px" style={{ background: "var(--pk-line)" }} />
-          <OrderForm idPrefix="bottom" heading="عمّري المعلومات وغادي نتاصلو بيك باش نأكدو الطلب" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function FaqSection() {
   return (
     <section className="pt-6 pb-2">
@@ -1016,7 +982,7 @@ export default function PackPage() {
       <GiftSection />
       <CtaCard title="أحلى هدية بـ 279 درهم" sub="مغلّفة بسرية تامة وكتخلصي عند الاستلام." tone="dark" />
       <TrustSection />
-      <OrderSection />
+      <CtaCard title="طلبي دابا وخلّصي ملي يوصلك" sub="بلا خلاص مسبق، وفريقنا كيتاصل بيك باش يأكد." tone="teal" />
       <FaqSection />
       <FinalCta />
       <Footer />
