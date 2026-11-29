@@ -4,30 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
+import { fbqTrack, firstTimeFor } from "@/lib/pixel";
 
 const WA_NUMBER = "212600000000";
-
-function fbqTrack(event: string, params?: Record<string, unknown>) {
-  const w = window as Window & { fbq?: (...args: unknown[]) => void };
-  if (typeof w.fbq === "function") {
-    w.fbq("track", event, params);
-  } else {
-    setTimeout(() => {
-      if (typeof w.fbq === "function") w.fbq("track", event, params);
-    }, 2000);
-  }
-}
 
 function ThankYouContent() {
   const params = useSearchParams();
   const name = params.get("name") ?? "";
   const flavors = params.get("flavors") ?? "";
   const total = params.get("total") ?? "";
+  const orderId = params.get("oid") ?? "";
 
   useEffect(() => {
-    fbqTrack("Purchase", { value: parseFloat(total) || 0, currency: "MAD", content_name: flavors });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // One Purchase per order: refreshes, back-button visits and double effects are ignored.
+    if (!orderId || !firstTimeFor(`purchase_${orderId}`)) return;
+    fbqTrack(
+      "Purchase",
+      { value: parseFloat(total) || 0, currency: "MAD", content_name: flavors, content_type: "product", order_id: orderId },
+      orderId,
+    );
+  }, [orderId, total, flavors]);
 
   const waText = `مرحباً، طلبتُ للتو من Chérie Glow — ${flavors} — ${total} درهم. أودّ الاستفسار عن الطلب.`;
 

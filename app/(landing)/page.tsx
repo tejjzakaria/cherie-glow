@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { packOffer, products } from "@/data/products";
+import { fbqTrack, newOrderId } from "@/lib/pixel";
 
 const WA_NUMBER = "212764724608";
 const PACK_PRICE = packOffer.price; // 279
@@ -11,16 +12,6 @@ const SEPARATE_PRICE = products.reduce((sum, p) => sum + p.price, 0); // 4 × 10
 
 /* ────────────────────────── helpers ────────────────────────── */
 
-function fbqTrack(event: string, params?: Record<string, unknown>) {
-  const w = window as Window & { fbq?: (...args: unknown[]) => void };
-  if (typeof w.fbq === "function") {
-    w.fbq("track", event, params);
-  } else {
-    setTimeout(() => {
-      if (typeof w.fbq === "function") w.fbq("track", event, params);
-    }, 2000);
-  }
-}
 
 /** Scrolls to whichever order form is closest to where the visitor is. */
 function scrollToOrder() {
@@ -283,7 +274,8 @@ function OrderForm({ idPrefix, heading }: { idPrefix: string; heading?: string }
     }
     setSubmitting(true);
     const flavorsLabel = packOffer.includes.join(", ");
-    fbqTrack("InitiateCheckout", { value: PACK_PRICE, currency: "MAD", num_items: packOffer.includes.length });
+    const orderId = newOrderId();
+    fbqTrack("InitiateCheckout", { value: PACK_PRICE, currency: "MAD", num_items: packOffer.includes.length }, `${orderId}-checkout`);
     try {
       await fetch("/api/order", {
         method: "POST",
@@ -293,7 +285,7 @@ function OrderForm({ idPrefix, heading }: { idPrefix: string; heading?: string }
     } catch (err) {
       console.error("[order] fetch error:", err);
     }
-    const qs = new URLSearchParams({ name: name.trim(), flavors: flavorsLabel, total: String(PACK_PRICE) });
+    const qs = new URLSearchParams({ name: name.trim(), flavors: flavorsLabel, total: String(PACK_PRICE), oid: orderId });
     router.push(`/thank-you?${qs.toString()}`);
   };
 
@@ -405,6 +397,7 @@ function Header() {
         href={waLink(WA_QUESTION_TEXT)}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => fbqTrack("Contact", { content_name: "Pack Complet" })}
         className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold"
         style={{ background: "rgba(82,185,164,0.15)", color: "var(--pk-teal-deep)" }}
       >
@@ -987,6 +980,7 @@ function StickyBar() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="طلبي فالواتساب"
+          onClick={() => fbqTrack("Contact", { content_name: "Pack Complet" })}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white"
           style={{ background: "#1fa855" }}
         >
