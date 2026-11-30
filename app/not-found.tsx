@@ -40,7 +40,7 @@ export default function NotFound() {
               <p className="pk-display text-[19px] font-extrabold leading-tight">الباقة الكاملة — 4 نكهات</p>
               <p className="mt-1 flex items-baseline gap-2">
                 <span className="pk-display text-[22px] font-extrabold">279 درهم</span>
-                <span className="text-[14px] line-through" style={{ color: "#9b8790" }}>436 درهم</span>
+                <span className="text-[14px] line-through" style={{ color: "#9b8790" }}>499 درهم</span>
               </p>
             </div>
           </div>

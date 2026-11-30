@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { packOffer, products } from "@/data/products";
+import { packOffer } from "@/data/products";
 import { fbqTrack, newOrderId } from "@/lib/pixel";
 
 const WA_NUMBER = "212764724608";
 const PACK_PRICE = packOffer.price; // 279
-const SEPARATE_PRICE = products.reduce((sum, p) => sum + p.price, 0); // 4 × 109 = 436
+const ORIGINAL_PRICE = packOffer.originalPrice; // 499, shown struck through
 
 /* ────────────────────────── helpers ────────────────────────── */
 
@@ -222,7 +222,7 @@ function PriceTag({ light = false, size = "lg" }: { light?: boolean; size?: "lg"
         <span className={`${size === "lg" ? "text-[20px]" : "text-[17px]"} font-bold mr-1`}>درهم</span>
       </span>
       <span className="text-[17px] font-medium line-through" style={{ color: light ? "rgba(255,255,255,0.65)" : "#9b8790" }}>
-        {SEPARATE_PRICE} درهم
+        {ORIGINAL_PRICE} درهم
       </span>
     </div>
   );
@@ -253,6 +253,7 @@ function OrderForm({ idPrefix, heading }: { idPrefix: string; heading?: string }
   const [city, setCity] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -276,14 +277,24 @@ function OrderForm({ idPrefix, heading }: { idPrefix: string; heading?: string }
     const flavorsLabel = packOffer.includes.join(", ");
     const orderId = newOrderId();
     fbqTrack("InitiateCheckout", { value: PACK_PRICE, currency: "MAD", num_items: packOffer.includes.length }, `${orderId}-checkout`);
+    setSubmitError("");
+    let saved = false;
     try {
-      await fetch("/api/order", {
+      const res = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ offer: "pack", flavors: flavorsLabel, name: name.trim(), phone: phone.trim(), city: city.trim(), total: PACK_PRICE }),
       });
+      saved = res.ok;
+      if (!saved) console.error("[order] API responded", res.status, await res.text());
     } catch (err) {
       console.error("[order] fetch error:", err);
+    }
+    if (!saved) {
+      // Order didn't reach the sheet: keep the customer here so it isn't lost.
+      setSubmitError("ما قدرناش نسجلو الطلب ديالك دابا. عاودي المحاولة، ولا صيفطي لينا الطلب فالواتساب.");
+      setSubmitting(false);
+      return;
     }
     const qs = new URLSearchParams({ name: name.trim(), flavors: flavorsLabel, total: String(PACK_PRICE), oid: orderId });
     router.push(`/thank-you?${qs.toString()}`);
@@ -325,6 +336,11 @@ function OrderForm({ idPrefix, heading }: { idPrefix: string; heading?: string }
       {field("city", "المدينة والعنوان", <Icon.pin className="w-5 h-5" />, { type: "text", autoComplete: "address-level2", placeholder: "مثلاً: الدار البيضاء، المعاريف", enterKeyHint: "done" }, city, setCity)}
 
       <div className="mt-1 space-y-2.5">
+        {submitError && (
+          <p role="alert" className="rounded-2xl px-4 py-3 text-[14px] font-semibold leading-6" style={{ background: "#fdecec", color: "#c4262c", border: "1px solid #f5c2c4" }}>
+            {submitError}
+          </p>
+        )}
         <button type="submit" disabled={submitting} className="pk-btn disabled:opacity-70">
           {submitting ? "كنرسلو الطلب…" : <>أكّدي الطلب — {PACK_PRICE} درهم</>}
         </button>
@@ -1233,7 +1249,7 @@ function StickyBar() {
       <div className="mx-auto flex max-w-[520px] items-center gap-2 rounded-full bg-white p-1.5 pr-4 shadow-[0_12px_30px_-12px_rgba(42,20,32,0.4)]" style={{ border: "1px solid var(--pk-line)" }}>
         <div className="leading-tight">
           <p className="pk-display text-[20px] font-extrabold">{PACK_PRICE} درهم</p>
-          <p className="text-[11.5px] line-through" style={{ color: "#9b8790" }}>{SEPARATE_PRICE} درهم</p>
+          <p className="text-[11.5px] line-through" style={{ color: "#9b8790" }}>{ORIGINAL_PRICE} درهم</p>
         </div>
         <button type="button" onClick={scrollToOrder} className="pk-btn !min-h-[48px] !w-auto flex-1 !text-[15px]">
           اطلبي دابا

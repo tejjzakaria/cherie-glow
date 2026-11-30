@@ -35,8 +35,16 @@ export async function POST(req: NextRequest) {
   const text = await res.text();
   console.log("[order] sheet responded status:", res.status, "body:", text);
 
-  if (!res.ok) {
-    return NextResponse.json({ error: "sheet error", status: res.status, body: text }, { status: 502 });
+  // Apps Script answers 200 even when it fails (or with a Google login page if
+  // the deployment isn't public), so only trust an explicit {"ok": true}.
+  let sheetOk = false;
+  try {
+    sheetOk = res.ok && JSON.parse(text)?.ok === true;
+  } catch {
+    sheetOk = false;
+  }
+  if (!sheetOk) {
+    return NextResponse.json({ error: "sheet error", status: res.status, body: text.slice(0, 500) }, { status: 502 });
   }
 
   return NextResponse.json({ ok: true });
