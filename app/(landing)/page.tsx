@@ -754,13 +754,20 @@ function WhyUsSection() {
 
 /* ────────────────────────── reviews (customer chat screenshots) ────────────────────────── */
 
-type ChatMessage = { from: "customer" | "brand"; time: string; text: string };
+type ChatMessage = { from: "customer" | "brand"; time: string; text: string; blurred?: boolean };
 type ChatDay = { day: string; messages: ChatMessage[] };
 /** Customer names are not stored: the header shows a blurred placeholder of similar length. */
 type Conversation = { id: string; nameLength: number; days: ChatDay[] };
 
 const c = (time: string, text: string): ChatMessage => ({ from: "customer", time, text });
 const b = (time: string, text: string): ChatMessage => ({ from: "brand", time, text });
+/** The customer's order details (name, phone, address), drawn fully blurred. Only placeholder text of a similar shape is stored. */
+const details = (time: string, lines: [string, string, string]): ChatMessage => ({
+  from: "customer",
+  time,
+  text: lines.join("\n"),
+  blurred: true,
+});
 
 const conversations: Conversation[] = [
   {
@@ -769,78 +776,93 @@ const conversations: Conversation[] = [
     days: [
       { day: "Lundi", messages: [
         c("10:21", "Salam 3afak bghit nsowlek 3la cherie glow wach mazal disponible?"),
-        b("10:24", "Wa 3alaykom salam hbiba oui disponible ❤️"),
+        b("10:24", "Wa 3alaykom salam hbiba oui mazal disponible ❤️"),
         c("10:25", "O fihom 4 parfums kamlin?"),
-        b("10:26", "Ah fih fraise mango chocolat o vanille"),
-        c("10:28", "Wakha ncommandi wa7d"),
-      ] },
-      { day: "Mardi", messages: [
-        c("16:42", "Salam rah waslatni commande daba"),
-        b("16:44", "Ahla hbiba bseha o raha ❤️"),
+        b("10:26", "Ah hbiba fih fraise mango chocolat o vanille"),
+        c("10:28", "Wakha bghit ncommandi wa7d"),
+        b("10:29", "Marhba bik hbiba, sifti lia smiya kamla numéro téléphone o adresse dyalk bach nconfirmi lik commande"),
+        details("10:33", ["Mmmmm Mm Mmmmmm", "06XXXXXXXX", "Mmmmmmmmmm mmmmmm"]),
+        b("10:35", "Merci hbiba ❤️ confirmit lik commande dyalk, ghadi y3ayto lik bach ywaslok"),
       ] },
       { day: "Mercredi", messages: [
-        c("11:17", "Wlh 3jbni bzaf hhhhh jrebt fraise lbareh o ri7tha zwina, lyoma vanille ta hya 3jbni. merci likom"),
-        b("11:20", "Hhhhh bseha hbiba ❤️ far7anin belli 3jbok"),
+        c("16:42", "Salam rah waslatni commande daba"),
+        b("16:44", "Bseha o raha hbiba ❤️"),
+      ] },
+      { day: "Jeudi", messages: [
+        c("11:17", "Wlh 3jbni bzaf hhhhh jrebt fraise lbareh o ri7tha zwina, lyoma vanille ta hya 3jbni. merci lik"),
+        b("11:20", "Hhhhh bseha hbiba far7ana belli 3jbok ❤️"),
       ] },
     ],
   },
   {
     id: "r2",
-    nameLength: 6,
+    nameLength: 5,
     days: [
-      { day: "Lundi", messages: [
-        c("17:03", "Bonsoir je voulais savoir si le pack contient vraiment les 4 goûts?"),
-        b("17:06", "Bonsoir hbiba oui les 4 parfums sont inclus dans le pack"),
-        c("17:08", "Ok et c'est 279dh avec livraison?"),
-        b("17:09", "Oui exactement livraison gratuite"),
-      ] },
-      { day: "Mercredi", messages: [
-        c("13:47", "Bonjour j'ai reçu ma commande"),
-        b("13:49", "Super hbiba merci pour votre confiance ❤️"),
+      { day: "Mardi", messages: [
+        c("09:14", "Bonjour svp livraison l rabat ch7al katakhod?"),
+        b("09:17", "Bonjour hbiba généralement entre 24h et 72h selon la zone"),
+        c("09:18", "Ah wakha merci, o le pack fih les 4 parfums?"),
+        b("09:19", "Oui hbiba fraise mango chocolat et vanille"),
+        c("09:21", "Safi je vais commander un pack"),
+        b("09:22", "Avec plaisir ❤️ envoyez moi votre nom complet, numéro de téléphone et adresse svp"),
+        details("09:26", ["Mmmmm Mmmmmm", "06XXXXXXXX", "Mmmmm mmmmm"]),
+        b("09:29", "Merci hbiba commande confirmée, ghadi y3ayto lik bach ywaslok"),
       ] },
       { day: "Jeudi", messages: [
-        c("22:16", "Franchement je suis contente de mon achat hhh je pensais aimer fraise mais finalement chocolat est mon préféré. L'odeur est vraiment agréable"),
-        b("22:18", "Hahaha ça arrive hbiba chacun son préféré 😍 merci pour ton retour"),
+        c("18:36", "Bonsoir j'ai reçu le colis merci"),
+        b("18:38", "Avec plaisir hbiba bseha ❤️"),
+      ] },
+      { day: "Samedi", messages: [
+        c("20:05", "Sincerement j'ai bien aimé le produit, les 4 parfums sont trop bien surtout mango. Je pensais que les flacons seraient plus petits mais finalement c'est bien"),
+        b("20:08", "Merciii hbiba pour ton retour 🥰 je suis contente que ça t'ait plu"),
       ] },
     ],
   },
   {
     id: "r3",
+    nameLength: 6,
+    days: [
+      { day: "Mercredi", messages: [
+        c("14:08", "Salam kidayrin bghit n3ref wach kayn paiement 3nd livraison?"),
+        b("14:10", "Wa 3alaykom salam hbiba ah paiement 3nd livraison"),
+        c("14:11", "O taman 279 dh?"),
+        b("14:12", "Oui exactement 279dh avec livraison gratuite"),
+        c("14:14", "Safi tawakalt 3la lah hhhhh"),
+        b("14:15", "Hhhhh marhba bik, sifti lia smiya numéro o adresse dyalk"),
+        details("14:19", ["Mmmmmm Mmmmmm", "06XXXXXXXX", "Mmm mmmmmm"]),
+        b("14:21", "Merci hbiba confirmit lik commande dyalk ❤️"),
+      ] },
+      { day: "Vendredi", messages: [
+        c("12:53", "Salam waslatni lcommande"),
+        b("12:55", "Bseha o raha hbiba"),
+      ] },
+      { day: "Samedi", messages: [
+        c("19:32", "Bghit ngolik merci rah 3jbni lproduit, chocolat howa li 3jbni kter mais ta les autres zwineen. O l'emballage ja mzyan"),
+        b("19:35", "Merci hbiba bzaf 3la thi9a dyalk ❤️ far7ana belli 3jbk"),
+      ] },
+    ],
+  },
+  {
+    id: "r4",
     nameLength: 4,
     days: [
       { day: "Dimanche", messages: [
         c("16:22", "سلام عفاكم واش التغليف كيكون عادي؟"),
-        b("16:24", "وعليكم السلام أختي نعم التغليف سري وعادي"),
-        c("16:25", "واخا شكرا بغيت ناخد واحد"),
-        b("16:27", "مرحبا بيك أختي ❤️"),
+        b("16:24", "وعليكم السلام أختي نعم التغليف سري وعادي ❤️"),
+        c("16:25", "واخا شكرا وشنو النكهات لي فيهم؟"),
+        b("16:27", "فيه فراولة مانجو شوكولا وفانيلا"),
+        c("16:29", "صافي بغيت ناخد واحد"),
+        b("16:30", "مرحبا بيك أختي، صيفطي ليا الاسم الكامل ورقم الهاتف والعنوان باش نأكد ليك الطلب ديالك"),
+        details("16:35", ["مممم مممممم", "06XXXXXXXX", "مممم مممم ممممممم"]),
+        b("16:38", "شكرا أختي، أكدت ليك الطلب ديالك ❤️"),
       ] },
       { day: "Mardi", messages: [
         c("14:19", "سلام توصلت بيه دابا"),
         b("14:21", "بالصحة والراحة hbiba"),
       ] },
       { day: "Mercredi", messages: [
-        c("18:02", "صراحة شكرا ليكم بزاف عجبني المنتوج وخصوصا الفراولة والمانجو، وحتى الثمن مناسب مقارنة مع 4 ديال النكهات"),
-        b("18:05", "شكرا أختي على هاد الكلام الزوين ❤️ فرحانين أنك عجبك"),
-      ] },
-    ],
-  },
-  {
-    id: "r4",
-    nameLength: 5,
-    days: [
-      { day: "Vendredi", messages: [
-        c("10:07", "Salam hbiba j'ai vu votre produit sur insta, je veux savoir comment commander?"),
-        b("10:10", "Salam hbiba ❤️ juste envoyer votre nom adresse et numéro et on confirme la commande avec vous"),
-        c("10:13", "D'accord et le prix c'est 279?"),
-        b("10:14", "Oui hbiba 279dh les 4 parfums avec livraison gratuite"),
-      ] },
-      { day: "Samedi", messages: [
-        c("17:38", "Bonsoir colis reçu merci bcp"),
-        b("17:40", "Avec plaisir hbiba bseha ❤️"),
-      ] },
-      { day: "Lundi", messages: [
-        c("12:26", "Coucou je voulais juste vous dire que j'ai testé les huiles et franchement j'aime bien. La texture est agréable et les parfums restent bien sur la peau. Mon mari a même préféré vanille hhhhh"),
-        b("12:29", "Hhhhh vanille a gagné cette fois 😂 merci beaucoup hbiba pour ton retour"),
+        c("18:02", "صراحة شكرا ليك بزاف عجبني المنتوج وخصوصا الفراولة والمانجو، وحتى الثمن مناسب مقارنة مع 4 ديال النكهات"),
+        b("18:05", "شكرا أختي على رأيك الزوين ❤️ فرحانة بزاف حيث عجبك"),
       ] },
     ],
   },
@@ -848,7 +870,7 @@ const conversations: Conversation[] = [
 
 /** Width the "phone" is drawn at before being scaled down to fit its column. */
 const SHOT_WIDTH = 360;
-/** Every screenshot has the same phone-screen height (≈20:9); messages sit at the bottom like WhatsApp. */
+/** Every screenshot is one phone screen (≈20:9): like WhatsApp, the latest messages sit at the bottom and older ones are cut off at the top. */
 const SHOT_HEIGHT = 820;
 
 /** Draws children at SHOT_WIDTH px and scales them to the container's width, like an image. */
@@ -959,7 +981,13 @@ function ChatScreenshot({ conv }: { conv: Conversation }) {
                     )}
                     {/* Time + ticks float at the end of the last line (WhatsApp-style) and wrap below when there's no room, so they never cover the text. */}
                     <p dir="auto" className="flow-root text-start text-[14.2px] leading-[19px]" style={{ color: "#111b21", overflowWrap: "anywhere" }}>
-                      {m.text}
+                      {m.blurred ? (
+                        <span className="whitespace-pre-line" style={{ filter: "blur(4.5px)" }} aria-hidden>
+                          {m.text}
+                        </span>
+                      ) : (
+                        m.text
+                      )}
                       <span
                         dir="ltr"
                         className="float-right -mb-[5px] ml-2 mt-[5px] flex items-center gap-0.5 whitespace-nowrap text-[11px] leading-[15px]"
@@ -1238,6 +1266,8 @@ export default function PackPage() {
       <AnnouncementBar />
       <Header />
       <Hero />
+      <ReviewsSection />
+      <CtaCard title="دورك باش تجرّبي 💗" sub="توصيل مجاني لجميع المدن والدفع عند الاستلام." tone="cream" />
       <LoveSection />
       <CtaCard title="فاجئي الشريك ديالك" sub="لحظة خاصة بيناتكم، كتبدا بطلب واحد." tone="cream" />
       <FlavorsSection />
@@ -1246,8 +1276,6 @@ export default function PackPage() {
       <CtaCard title="طبيعي 100% وقابل للتذوق" sub="بلا عطور اصطناعية — جرّبي وحكمي." tone="teal" />
       <WhyUsSection />
       <CtaCard title="الفرق باين… جرّبي بنفسك" sub="4 نكهات بـ 279 درهم، والدفع عند الاستلام." tone="pink" />
-      <ReviewsSection />
-      <CtaCard title="دورك باش تجرّبي 💗" sub="توصيل مجاني لجميع المدن والدفع عند الاستلام." tone="cream" />
       <HowToSection />
       <CtaCard title="ساهلة… وجاهزة توصلك" sub="توصيل مجاني فـ 24–48 ساعة." tone="cream" />
       <GiftSection />
