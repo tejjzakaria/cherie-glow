@@ -957,19 +957,23 @@ function ChatScreenshot({ conv }: { conv: Conversation }) {
                         aria-hidden
                       />
                     )}
-                    <p dir="auto" className="text-start text-[14.2px] leading-[19px]" style={{ color: "#111b21", overflowWrap: "anywhere" }}>
+                    {/* Time + ticks float at the end of the last line (WhatsApp-style) and wrap below when there's no room, so they never cover the text. */}
+                    <p dir="auto" className="flow-root text-start text-[14.2px] leading-[19px]" style={{ color: "#111b21", overflowWrap: "anywhere" }}>
                       {m.text}
-                      <span className="inline-block w-[58px]" aria-hidden />
+                      <span
+                        dir="ltr"
+                        className="float-right -mb-[5px] ml-2 mt-[5px] flex items-center gap-0.5 whitespace-nowrap text-[11px] leading-[15px]"
+                        style={{ color: "#667781" }}
+                      >
+                        {m.time}
+                        {brand && (
+                          <svg viewBox="0 0 16 11" className="h-[11px] w-4" fill="none" stroke="#53bdeb" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                            <path d="M1 6l3 3 6-7.5" />
+                            <path d="M6.5 8.6 7 9l6-7.5" />
+                          </svg>
+                        )}
+                      </span>
                     </p>
-                    <span className="absolute bottom-1 right-2 flex items-center gap-0.5 text-[11px]" style={{ color: "#667781" }}>
-                      {m.time}
-                      {brand && (
-                        <svg viewBox="0 0 16 11" className="h-[11px] w-4" fill="none" stroke="#53bdeb" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <path d="M1 6l3 3 6-7.5" />
-                          <path d="M6.5 8.6 7 9l6-7.5" />
-                        </svg>
-                      )}
-                    </span>
                   </div>
                 </div>
               );
